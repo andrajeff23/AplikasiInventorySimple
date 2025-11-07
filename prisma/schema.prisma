@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Category {
+    id          Int      @id @default(autoincrement())
+    name        String   @unique
+    description String?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    items Item[]
+
+    @@map("categories")
+}
+
+model Item {
+    id          Int      @id @default(autoincrement())
+    name        String
+    description String?
+    categoryId  Int
+    category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    stock       Int      @default(0)
+    price       Float
+    costPrice   Float // Cost price for profit calculation
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    incomingGoods IncomingGoods[]
+    outgoingGoods OutgoingGoods[]
+    transactions  Transaction[]
+
+    @@map("items")
+}
+
+model IncomingGoods {
+    id        Int      @id @default(autoincrement())
+    itemId    Int
+    item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    quantity  Int
+    supplier  String?
+    date      DateTime @default(now())
+    createdAt DateTime @default(now())
+
+    @@map("incoming_goods")
+}
+
+model OutgoingGoods {
+    id        Int      @id @default(autoincrement())
+    itemId    Int
+    item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    quantity  Int
+    reason    String? // e.g., sale, damage, etc.
+    date      DateTime @default(now())
+    createdAt DateTime @default(now())
+
+    @@map("outgoing_goods")
+}
+
+model Transaction {
+    id        Int      @id @default(autoincrement())
+    itemId    Int
+    item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    quantity  Int
+    price     Float // Selling price
+    total     Float // quantity * price
+    type      String // 'sale' or 'purchase'
+    date      DateTime @default(now())
+    createdAt DateTime @default(now())
+
+    @@map("transactions")
+}
